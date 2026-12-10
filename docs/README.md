@@ -16,7 +16,7 @@ after `=> the string:`.
 |---|---|
 | [Rendering](rendering.md) | `render`, `render-lines`, `print-banner`, and how their keywords map to FIGlet's options |
 | [Layout](layout.md) | Horizontal layouts and smushing rules, `-m` values, direction, justification, paragraph and Deutsch modes, vertical layout |
-| [Fonts](fonts.md) | `font`, `load-font`, `find-font`, `list-fonts`, `clear-font-cache`, `*font-directories*`, `*default-font*`, and the font readers |
+| [Fonts](fonts.md) | `font`, `load-font`, `find-font`, `list-fonts`, `clear-font-cache`, `*font-directories*`, `font-search-directories`, `*default-font*`, and the font readers |
 | [Control files](control-files.md) | `control-file`, `load-control-file`, `list-control-files`, and how control files are applied |
 | [Conditions](conditions.md) | `figlet-error` and its subtypes |
 | [Compatibility](compatibility.md) | Where cl-figlet follows FIGlet 2.2.5 exactly, and where it doesn't |
@@ -28,6 +28,7 @@ after `=> the string:`.
 |---|---|---|
 | `*default-font*` | variable | [Fonts](fonts.md#default-font) |
 | `*font-directories*` | variable | [Fonts](fonts.md#font-directories) |
+| `font-search-directories` | function | [Fonts](fonts.md#font-search-directories) |
 | `clear-font-cache` | function | [Fonts](fonts.md#clear-font-cache) |
 | `control-file` | structure class | [Control files](control-files.md#control-file-control-file-p-control-file-name) |
 | `control-file-name` | function | [Control files](control-files.md#control-file-control-file-p-control-file-name) |

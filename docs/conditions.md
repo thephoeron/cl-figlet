@@ -48,9 +48,9 @@ NIL. The report says what was wrong.
 
 **Syntax:** `(font-not-found-name condition)`
 
-Signalled when a string names neither a file nor a font in
-`*font-directories*`. The name is that string; the report also lists the
-directories searched.
+Signalled when a string names neither a file nor a font in the
+directories `font-search-directories` returns. The name is that string; the
+report also lists the directories searched.
 
 ### control-file-not-found, control-file-not-found-name
 
@@ -60,4 +60,4 @@ directories searched.
 **Syntax:** `(control-file-not-found-name condition)`
 
 Signalled when a string names neither a file nor a control file in
-`*font-directories*`. The name is that string.
+the directories `font-search-directories` returns. The name is that string.

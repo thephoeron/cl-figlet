@@ -19,6 +19,7 @@
    #:list-fonts
    #:clear-font-cache
    #:*font-directories*
+   #:font-search-directories
    #:*default-font*
    #:font-name
    #:font-source

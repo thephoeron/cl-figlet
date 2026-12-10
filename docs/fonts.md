@@ -40,7 +40,7 @@ Read a font from SOURCE and return it. SOURCE is:
 
 - a **pathname**: the font file;
 - a **string**: the file it names, if there is one; otherwise a font name,
-  looked up in each of `*font-directories*` with the suffix `.flf` and then
+  looked up in each of `(font-search-directories)` with the suffix `.flf` and then
   `.tlf`, and then as a path with those suffixes, as FIGlet does. A name
   ending in `.flf` or `.tlf` has the suffix taken off first;
 - a **stream**: read to its end. A binary stream is read as octets; a
@@ -101,7 +101,8 @@ The example is under [font, fontp](#font-fontp) above.
 **Syntax:** `(list-fonts)`
 
 Return a sorted list of the names of the fonts (`.flf` and `.tlf` files) in
-`*font-directories*`.
+the directories `font-search-directories` returns. A name found in more
+than one is listed once.
 
 <!-- example: list-fonts -->
 ```lisp
@@ -132,17 +133,72 @@ its file again. Returns NIL.
 
 **Kind:** variable.
 
-**Initial value:** a list of one pathname, cl-figlet's own `fonts/` directory.
+**Initial value:** a list of cl-figlet's own `fonts/` directory and the
+keyword `:figlet`.
 
-The directories searched, in order, for fonts and control files named
-without a directory. Push a directory of your own onto it to use other
-FIGlet fonts by name.
+Where fonts and control files named without a directory are looked for, in
+order. Each entry is a directory (a pathname, or a native namestring such as
+`"C:\\figlet-fonts"`) or `:figlet`, which stands for C FIGlet's font
+directories:
+
+1. the directory in the environment variable `FIGLET_FONTDIR`, if it is
+   set, as C FIGlet reads it;
+2. then, of the places C FIGlet is usually installed, those that exist:
+
+   | Platform | Directories |
+   |---|---|
+   | Linux, macOS, BSD | `/usr/share/figlet/` (Debian, Ubuntu, Fedora), `/usr/share/figlet/fonts/` (Arch), `/usr/local/share/figlet/` (FIGlet built from source, FreeBSD), `/usr/local/share/figlet/fonts/` (Homebrew on Intel), `/opt/homebrew/share/figlet/fonts/` (Homebrew on Apple silicon), `/opt/local/share/figlet/` (MacPorts) |
+   | Windows | `apps\figlet\current\fonts\` under Scoop's root (`%SCOOP%`, or `scoop\` in the home directory), then under Scoop's global root (`%SCOOP_GLOBAL%`, or `C:\ProgramData\scoop\`) |
+
+`:figlet` is resolved each time fonts are looked for, not when cl-figlet is
+loaded, so the directories that count are those that exist at that moment.
+Because cl-figlet's own fonts come first, a name such as
+`"standard"` means the bundled FIGlet 2.2.5 font even when C FIGlet has
+another `standard.flf`.
+
+The MacPorts and Scoop directories are unverified. Scoop's `figlet` package
+is Luke Sampson's Go port of FIGlet, not C FIGlet, and its manifest doesn't
+say where its fonts go; the directory above is a guess at its layout.
+
+To use more fonts, add their directory. Add it at the end to keep the
+bundled fonts first; push it to the front to let its fonts replace them:
+
+```lisp
+(setf cl-figlet:*font-directories*
+      (append cl-figlet:*font-directories*
+              (list (uiop:xdg-data-home "figlet-fonts/"))))
+```
+
+To leave out C FIGlet's directories, remove `:figlet`.
 
 <!-- example: font-directories -->
 ```lisp
-(mapcar (lambda (dir) (enough-namestring dir (asdf:system-source-directory "cl-figlet")))
+(mapcar (lambda (entry)
+          (if (pathnamep entry)
+              (enough-namestring entry (asdf:system-source-directory "cl-figlet"))
+              entry))
         cl-figlet:*font-directories*)
-=> ("fonts/")
+=> ("fonts/" :FIGLET)
+```
+<!-- end example -->
+
+### font-search-directories
+
+**Kind:** function.
+
+**Syntax:** `(font-search-directories)`
+
+Return the directories that are searched, in order: `*font-directories*`
+with `:figlet` resolved, each as its true name, keeping only directories that
+exist, and each directory once.
+
+On a Linux machine with Debian's `figlet` package installed:
+
+<!-- example: font-search-directories -->
+```lisp
+(mapcar (lambda (dir) (enough-namestring dir (asdf:system-source-directory "cl-figlet")))
+        (cl-figlet:font-search-directories))
+=> ("fonts/" "/usr/share/figlet/")
 ```
 <!-- end example -->
 

@@ -124,7 +124,7 @@ operation, or NIL for a malformed one."
 (defun load-control-file (source &key name)
   "Load a control file from SOURCE: a control file (returned as it is), a
 pathname, an octet vector, a stream, or a string naming a file or a
-control file in *FONT-DIRECTORIES* (suffix .flc)."
+control file in FONT-SEARCH-DIRECTORIES (suffix .flc)."
   (etypecase source
     (control-file source)
     (pathname (parse-control-file (read-file-octets source) :name (or name (pathname-name source))))
@@ -141,7 +141,7 @@ control file in *FONT-DIRECTORIES* (suffix .flc)."
     (vector (parse-control-file (coerce source '(simple-array (unsigned-byte 8) (*))) :name name))))
 
 (defun list-control-files ()
-  "The names of the control files in *FONT-DIRECTORIES*, sorted."
+  "The names of the control files in FONT-SEARCH-DIRECTORIES, sorted."
   (list-files-of-type "flc"))
 
 ;;; Applying control files

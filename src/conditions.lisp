@@ -18,12 +18,12 @@
   ((name :initarg :name :reader font-not-found-name))
   (:report (lambda (c s)
              (format s "No FIGlet font named ~s was found in ~s."
-                     (font-not-found-name c) *font-directories*)))
+                     (font-not-found-name c) (font-search-directories))))
   (:documentation "Signalled when a font name doesn't name a font file."))
 
 (define-condition control-file-not-found (figlet-error)
   ((name :initarg :name :reader control-file-not-found-name))
   (:report (lambda (c s)
              (format s "No FIGlet control file named ~s was found in ~s."
-                     (control-file-not-found-name c) *font-directories*)))
+                     (control-file-not-found-name c) (font-search-directories))))
   (:documentation "Signalled when a name doesn't name a control file."))

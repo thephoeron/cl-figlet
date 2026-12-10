@@ -90,3 +90,59 @@
     (setf (char (first rows) 0) #\Z)
     (expect-equal (rest (font-glyph font #\A)) (rest rows))
     (expect (not (equal (first rows) (first (font-glyph font #\A)))))))
+
+;;; Font directories
+
+(defun call-with-temporary-directory (function)
+  "Call FUNCTION with a fresh, empty directory, deleted afterwards."
+  (let ((dir (merge-pathnames (format nil "cl-figlet-test-~36r/" (random (expt 36 8) (make-random-state t)))
+                              (uiop:temporary-directory))))
+    (ensure-directories-exist dir)
+    (unwind-protect (funcall function dir)
+      (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore))))
+
+(defun write-font-file (dir name text)
+  (with-open-file (out (merge-pathnames name dir) :direction :output :if-exists :supersede
+                                                  :external-format :utf-8 :element-type 'character)
+    (write-string text out)))
+
+(deftest search-directories (:suite fonts
+                             :claim "Fonts are found in the search directories, in order, and the bundled ones win")
+  (call-with-temporary-directory
+   (lambda (dir)
+     (write-font-file dir "zz-extra.flf" (make-test-font '()))
+     (write-font-file dir "standard.flf" (make-test-font '() :height 3))
+     (let ((cl-figlet:*font-directories*
+             (list (asdf:system-relative-pathname "cl-figlet" "fonts/")
+                   (namestring dir)
+                   (merge-pathnames "no-such-subdirectory/" dir))))
+       (cl-figlet:clear-font-cache)
+       (expect-equal 2 (length (cl-figlet:font-search-directories))
+                     :description "a missing directory is skipped")
+       (expect (member "zz-extra" (list-fonts) :test #'string=))
+       (expect-equal 1 (count "standard" (list-fonts) :test #'string=)
+                     :description "a name in two directories is listed once")
+       (expect-equal 6 (font-height (load-font "standard"))
+                     :description "the bundled standard.flf, not the one added after it")
+       (expect-equal 2 (font-height (load-font "zz-extra"))))
+     (cl-figlet:clear-font-cache))))
+
+(deftest figlet-directories (:suite fonts
+                             :claim ":FIGLET stands for $FIGLET_FONTDIR, then C FIGlet's directories that exist")
+  (call-with-temporary-directory
+   (lambda (dir)
+     (let ((missing (merge-pathnames "missing/" dir)))
+       (expect-equal (list (truename dir))
+                     (mapcar #'truename
+                             (cl-figlet::figlet-font-directories
+                              :fontdir (namestring dir) :candidates (list missing)))
+                     :description "FIGLET_FONTDIR first; a missing candidate dropped")
+       (expect-equal '() (cl-figlet::figlet-font-directories :fontdir nil :candidates (list missing)))
+       (expect-equal '() (cl-figlet::figlet-font-directories :fontdir "" :candidates '())
+                     :description "an empty FIGLET_FONTDIR is ignored")))))
+
+(deftest figlet-marker-resolved-late (:suite fonts
+                                      :claim ":FIGLET is resolved each time the directories are searched")
+  (let ((cl-figlet:*font-directories* (list :figlet)))
+    (expect-equal (mapcar #'truename (cl-figlet::figlet-font-directories))
+                  (cl-figlet:font-search-directories))))

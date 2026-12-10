@@ -12,9 +12,68 @@
   "The seven required German FIGcharacters, in font order: Ä Ö Ü ä ö ü ß.")
 
 (defvar *font-directories*
-  (list (asdf:system-relative-pathname "cl-figlet" "fonts/"))
-  "Directories searched, in order, for fonts and control files named
-without a directory. Initially just the fonts that come with cl-figlet.")
+  (list (asdf:system-relative-pathname "cl-figlet" "fonts/") :figlet)
+  "Where fonts and control files named without a directory are looked
+for, in order. Each entry is a directory (a pathname, or a native
+namestring) or :FIGLET, which stands for C FIGlet's font directories as
+they are when a font is looked for: $FIGLET_FONTDIR if it is set, then
+the usual install locations that exist (see FONT-SEARCH-DIRECTORIES).
+Initially cl-figlet's own fonts, then :FIGLET.")
+
+(defparameter *figlet-unix-directories*
+  '("/usr/share/figlet/"                 ; Debian, Ubuntu, Fedora
+    "/usr/share/figlet/fonts/"           ; Arch
+    "/usr/local/share/figlet/"           ; FIGlet built from source; FreeBSD
+    "/usr/local/share/figlet/fonts/"     ; Homebrew on Intel macOS
+    "/opt/homebrew/share/figlet/fonts/"  ; Homebrew on Apple silicon
+    "/opt/local/share/figlet/")          ; MacPorts (unverified)
+  "Where C FIGlet's fonts are usually installed, outside Windows.")
+
+(defun scoop-figlet-directories ()
+  "Where Scoop's figlet package would keep its fonts, per user and
+global. Unverified: Scoop's figlet is Luke Sampson's Go port, and its
+manifest doesn't say where its fonts go."
+  (flet ((root (variable default)
+           (let ((value (uiop:getenv variable)))
+             (if (and value (plusp (length value)))
+                 (uiop:parse-native-namestring value :ensure-directory t)
+                 default))))
+    (list (merge-pathnames "apps/figlet/current/fonts/"
+                           (root "SCOOP" (merge-pathnames "scoop/" (user-homedir-pathname))))
+          (merge-pathnames "apps/figlet/current/fonts/"
+                           (root "SCOOP_GLOBAL" (uiop:parse-native-namestring
+                                                 "C:\\ProgramData\\scoop\\" :ensure-directory t))))))
+
+(defun as-directory (designator)
+  "DESIGNATOR, a pathname or a native namestring, as a directory pathname."
+  (etypecase designator
+    (pathname (uiop:ensure-directory-pathname designator))
+    (string (uiop:parse-native-namestring designator :ensure-directory t))))
+
+(defun figlet-font-directories (&key (fontdir (uiop:getenv "FIGLET_FONTDIR"))
+                                     (candidates (if (uiop:os-windows-p)
+                                                     (scoop-figlet-directories)
+                                                     *figlet-unix-directories*)))
+  "C FIGlet's font directories that exist: FONTDIR (by default
+$FIGLET_FONTDIR), then each of CANDIDATES."
+  (remove-if-not #'uiop:directory-exists-p
+                 (mapcar #'as-directory
+                         (append (and fontdir (plusp (length fontdir)) (list fontdir))
+                                 candidates))))
+
+(defun font-search-directories ()
+  "The directories searched for fonts and control files named without a
+directory, in order: *FONT-DIRECTORIES* with :FIGLET expanded, keeping
+only directories that exist, and each directory once."
+  (let ((result '()))
+    (dolist (entry *font-directories*)
+      (dolist (dir (if (eq entry :figlet)
+                       (figlet-font-directories)
+                       (list (as-directory entry))))
+        (let ((true (uiop:directory-exists-p dir)))
+          (when (and true (not (member true result :test #'equal)))
+            (push true result)))))
+    (nreverse result)))
 
 (defvar *default-font* "standard"
   "The font RENDER uses when none is given: a font or a font designator.")
@@ -259,13 +318,13 @@ FIGlet reads only the first entry of a zipped font."
 
 (defun find-font-file (name types)
   "Find a file for NAME, trying each of TYPES: first in each of
-*FONT-DIRECTORIES* (when NAME has no directory), then NAME itself, as
+FONT-SEARCH-DIRECTORIES (when NAME has no directory), then NAME itself, as
 FIGlet's FIGopen does."
   (let* ((path (pathname name))
          (has-dir (pathname-directory path)))
     (dolist (type types)
       (unless has-dir
-        (dolist (dir *font-directories*)
+        (dolist (dir (font-search-directories))
           (let ((candidate (merge-pathnames (concatenate 'string (file-namestring path) "." type)
                                             dir)))
             (when (probe-file candidate) (return-from find-font-file candidate)))))
@@ -290,7 +349,7 @@ FIGlet's FIGopen does."
 (defun load-font (source &key name)
   "Load a font from SOURCE: a pathname, an octet vector, a stream, or a
 string. A string that names an existing file is read as that file;
-otherwise it is a font name, looked up in *FONT-DIRECTORIES* with the
+otherwise it is a font name, looked up in FONT-SEARCH-DIRECTORIES with the
 suffix .flf, then .tlf, as FIGlet does. Zip-compressed fonts are read
 through their first entry. NAME, if given, names the font."
   (etypecase source
@@ -325,12 +384,12 @@ string names a font, loaded once and cached; a pathname is loaded."
 
 (defun list-files-of-type (type)
   (let ((names '()))
-    (dolist (dir *font-directories*)
+    (dolist (dir (font-search-directories))
       (dolist (path (directory (merge-pathnames (make-pathname :name :wild :type type) dir)))
         (pushnew (pathname-name path) names :test #'string=)))
     (sort names #'string<)))
 
 (defun list-fonts ()
-  "The names of the fonts in *FONT-DIRECTORIES*, sorted."
+  "The names of the fonts in FONT-SEARCH-DIRECTORIES, sorted."
   (sort (union (list-files-of-type "flf") (list-files-of-type "tlf") :test #'string=)
         #'string<))

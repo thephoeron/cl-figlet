@@ -10,7 +10,7 @@
   :homepage "https://github.com/thephoeron/cl-figlet"
   :source-control (:git "https://github.com/thephoeron/cl-figlet.git")
   :bug-tracker "https://github.com/thephoeron/cl-figlet/issues"
-  :depends-on ("babel" "zippy")
+  :depends-on ("uiop" "babel" "zippy")
   :pathname "src/"
   :serial t
   :components ((:file "package")

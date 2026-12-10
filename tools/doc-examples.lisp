@@ -71,8 +71,14 @@
     ("clear-font-cache"
      "(cl-figlet:clear-font-cache)")
     ("font-directories"
-     "(mapcar (lambda (dir) (enough-namestring dir (asdf:system-source-directory \"cl-figlet\")))
+     "(mapcar (lambda (entry)
+          (if (pathnamep entry)
+              (enough-namestring entry (asdf:system-source-directory \"cl-figlet\"))
+              entry))
         cl-figlet:*font-directories*)")
+    ("font-search-directories"
+     "(mapcar (lambda (dir) (enough-namestring dir (asdf:system-source-directory \"cl-figlet\")))
+        (cl-figlet:font-search-directories))")
     ("default-font"
      "cl-figlet:*default-font*"
      "(let ((cl-figlet:*default-font* \"mini\")) (cl-figlet:render \"x\"))")

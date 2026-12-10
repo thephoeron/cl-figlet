@@ -53,8 +53,8 @@ or the file's name without its suffix, or NIL.
 
 Read a control file from SOURCE and return it. SOURCE is a `control-file`
 (returned as it is), a pathname, a string naming a file or a control file in
-`*font-directories*` (suffix `.flc`), a symbol (its name in lower case), a
-stream, or a vector of octets. As in FIGlet, anything that isn't a command
+the directories `font-search-directories` returns (suffix `.flc`), a symbol
+(its name in lower case), a stream, or a vector of octets. As in FIGlet, anything that isn't a command
 is skipped, so parsing never fails.
 
 **Signals:** `control-file-not-found` for a name that names neither a file
@@ -102,7 +102,7 @@ above. In use, from a file and from octets:
 **Syntax:** `(list-control-files)`
 
 Return a sorted list of the names of the control files (`.flc`) in
-`*font-directories*`.
+the directories `font-search-directories` returns.
 
 <!-- example: list-control-files -->
 ```lisp

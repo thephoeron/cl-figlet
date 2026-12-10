@@ -101,15 +101,73 @@ UTF-8, for example).
 (cl-figlet:find-font "slant")  ; by name, loaded once and cached
 ```
 
-Names are looked up in `*font-directories*`, which initially holds only
-cl-figlet's own `fonts/` directory. Push your own directory onto it to use
-the hundreds of other FIGlet fonts. A name is tried with `.flf` and then
-`.tlf`, as FIGlet does. A font's readers (`font-height`, `font-hardblank`,
+Names are looked up first in cl-figlet's own `fonts/` directory, then in
+C FIGlet's font directories, if any are installed: the one in
+`FIGLET_FONTDIR`, then the usual places on Linux, macOS, BSD and Windows
+(see [`*font-directories*`](docs/fonts.md#font-directories)). So any font
+installed for C FIGlet can be used by name, and the bundled fonts still win
+when names clash. A name is tried with `.flf` and then `.tlf`, as FIGlet
+does. A font's readers (`font-height`, `font-hardblank`,
 `font-full-layout`, `font-comment`, `font-codes`, `font-glyph`, ...) give
 its header fields and FIGcharacters. `font-glyph` returns fresh copies.
 
 Errors are signalled as `font-format-error`, `font-not-found` and
 `control-file-not-found`, all subtypes of `figlet-error`.
+
+### More fonts
+
+cl-figlet comes with FIGlet 2.2.5's 18 fonts. Many more are collected
+in [xero/figlet-fonts](https://github.com/xero/figlet-fonts). They aren't
+part of cl-figlet: install them yourself, if you want them, in either of
+two ways.
+
+**Alongside C FIGlet.** If C FIGlet is installed, copy the fonts into its
+font directory, as that repository's README suggests (for example
+`/usr/share/figlet/` on Debian or Ubuntu). cl-figlet looks there already.
+
+**In a directory of your own**, with or without C FIGlet. Clone the
+repository into your user data directory:
+
+```sh
+# Linux and macOS
+git clone https://github.com/xero/figlet-fonts.git ~/.local/share/figlet-fonts
+```
+
+```powershell
+# Windows (PowerShell)
+git clone https://github.com/xero/figlet-fonts.git "$env:LOCALAPPDATA\figlet-fonts"
+```
+
+Then add that directory to `*font-directories*` once cl-figlet is loaded, in
+your Lisp init file (`~/.sbclrc`, or LispWorks's init file, for example)
+or before you render. `uiop:xdg-data-home` returns `$XDG_DATA_HOME` if it
+is set, otherwise `~/.local/share/` on Linux and macOS and `%LOCALAPPDATA%`
+on Windows, so one form covers all three:
+
+```lisp
+(setf cl-figlet:*font-directories*
+      (append cl-figlet:*font-directories*
+              (list (uiop:xdg-data-home "figlet-fonts/"))))
+```
+
+Appending keeps the bundled fonts first, so `"standard"` still means
+FIGlet 2.2.5's. To let the collection's fonts take precedence, put the
+directory first instead. You can also set the environment variable
+`FIGLET_FONTDIR` to the directory, which C FIGlet reads too; but then C
+FIGlet looks only there, so it finds its own fonts only if the collection
+has them as well.
+
+`(cl-figlet:list-fonts)` then lists the new fonts, and
+`(cl-figlet:font-search-directories)` shows where cl-figlet is looking.
+
+Before you rely on these fonts, note:
+
+- cl-figlet isn't tested against them. A font it can't read signals
+  `font-format-error` when it's used, though `list-fonts` still lists it.
+- Only the top level of each directory is searched.
+- The repository doesn't state a licence, and its fonts have different
+  authors and terms. Check a font's own comments (`font-comment`) before
+  you redistribute it.
 
 ### Vertical layout
 

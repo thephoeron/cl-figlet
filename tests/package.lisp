@@ -10,4 +10,13 @@
 
 (in-package #:cl-figlet-tests)
 
-(defsuite all :documentation "Every cl-figlet test.")
+(deffixture bundled-fonts-only (run)
+  ;; Tests see only the fonts that come with cl-figlet, not C FIGlet's
+  ;; or any others installed on the machine running them.
+  (let ((cl-figlet:*font-directories*
+          (list (asdf:system-relative-pathname "cl-figlet" "fonts/"))))
+    (cl-figlet:clear-font-cache)
+    (unwind-protect (funcall run)
+      (cl-figlet:clear-font-cache))))
+
+(defsuite all :documentation "Every cl-figlet test." :fixtures (bundled-fonts-only))

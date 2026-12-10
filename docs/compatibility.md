@@ -44,6 +44,10 @@ this on 1,068 cases, against output from the FIGlet 2.2.5 binary.
   cl-figlet treats the end of a row as the end.
 - **Vertical layout** exists only in cl-figlet, and is off by default; see
   [Layout](layout.md#vertical-layout).
+- **Font directories:** C FIGlet looks in one directory, `FIGLET_FONTDIR` or
+  the one it was built with. cl-figlet looks in its own fonts first, then in
+  `FIGLET_FONTDIR` and every usual C FIGlet font directory that exists (see
+  [`*font-directories*`](fonts.md#font-directories)).
 - **Strings** are an addition: FIGlet reads only octets. A string's
   characters are taken as decoded, so they bypass the input decoding.
 - **There is no command-line program**, and so no `-t`, `-A`, `-I` or `-v`.
