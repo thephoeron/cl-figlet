@@ -20,7 +20,8 @@
                (:file "control")
                (:file "layout")
                (:file "vertical")
-               (:file "render"))
+               (:file "render")
+               (:file "documentation"))
   :in-order-to ((asdf:test-op (asdf:test-op "cl-figlet/tests"))))
 
 (asdf:defsystem "cl-figlet/tests"

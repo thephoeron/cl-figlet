@@ -43,6 +43,9 @@ git clone https://github.com/thephoeron/cl-figlet.git
 
 ## Using it
 
+The full API, with an example for every exported symbol, is in
+[`docs/`](docs/README.md).
+
 ```lisp
 (cl-figlet:render "cl-figlet")          ; => the banner above, as a string
 (cl-figlet:print-banner "Hello")        ; writes it to *standard-output*
