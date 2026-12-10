@@ -162,23 +162,79 @@ values, the way a REPL shows them."
             (:lisp (fence s "lisp" (format nil "~{~a~^~%~}" content)))
             ((:output :string) (fence s "text" content))))))))
 
+;;; showcase.md: each bundled font renders its own name.
+
+(setf *examples*
+      (append *examples*
+              (loop for font in (cl-figlet:list-fonts)
+                    collect (list (format nil "showcase-~a" font)
+                                  (format nil "(cl-figlet:render ~s :font ~s)" font font)))))
+
+(defun rule-names (full names)
+  (loop for (bit . name) in names when (logtest full bit) collect name))
+
+(defun axis-description (full mode-bits rules axis-full axis-fit)
+  "Describe one axis of a Full_Layout value."
+  (destructuring-bind (fit-bit smush-bit) mode-bits
+    (let ((rules (rule-names full rules)))
+      (cond ((logtest full smush-bit)
+             (if rules
+                 (format nil "smushing by ~{~a~#[~; and ~:;, ~]~}" rules)
+                 "universal smushing"))
+            ((logtest full fit-bit) axis-fit)
+            (t axis-full)))))
+
+(defun font-note (name)
+  "A sentence on the font NAME's height, direction and default layouts,
+from its header."
+  (let* ((font (cl-figlet:find-font name))
+         (full (cl-figlet:font-full-layout font)))
+    (format nil "~:[FIGfont~;TOIlet font~], ~d row~:p high, ~:[left to right~;right to left~]. ~
+                 Horizontal layout: ~a. Vertical layout (with ~
+                 `:vertical-layout :font`): ~a.~%~%~
+                 The font's first comment line: \"~a\"~%"
+            (cl-figlet:font-toilet-p font)
+            (cl-figlet:font-height font)
+            (plusp (cl-figlet:font-print-direction font))
+            (axis-description full '(64 128)
+                              '((1 . "equal character") (2 . "underscore") (4 . "hierarchy")
+                                (8 . "opposite pair") (16 . "big X") (32 . "hardblank"))
+                              "full width" "fitting")
+            (axis-description full '(8192 16384)
+                              '((256 . "equal character") (512 . "underscore")
+                                (1024 . "hierarchy") (2048 . "horizontal line")
+                                (4096 . "vertical line supersmushing"))
+                              "full height" "fitting")
+            (let ((comment (cl-figlet:font-comment font)))
+              (string-trim " " (subseq comment 0 (position #\Newline comment)))))))
+
+(defparameter *regions*
+  (list (list "<!-- example: " "<!-- end example -->" #'example-markdown)
+        (list "<!-- font-note: " "<!-- end font-note -->" #'font-note))
+  "Each kind of generated region: its start, its end, and the function of
+its name that makes its contents.")
+
 (defun fill-page (pathname)
-  "Replace each example region of the Markdown page at PATHNAME."
+  "Replace each generated region of the Markdown page at PATHNAME."
   (let* ((text (uiop:read-file-string pathname :external-format :utf-8))
          (out (make-string-output-stream))
-         (start "<!-- example: ") (end "<!-- end example -->")
          (pos 0))
     (loop
-      (let ((open (search start text :start2 pos)))
+      (let ((next nil) (open nil))
+        (dolist (region *regions*)
+          (let ((at (search (first region) text :start2 pos)))
+            (when (and at (or (null open) (< at open)))
+              (setf open at next region))))
         (unless open (write-string text out :start pos) (return))
-        (let* ((name-end (search " -->" text :start2 open))
-               (name (subseq text (+ open (length start)) name-end))
-               (close (or (search end text :start2 name-end)
-                          (error "Example ~a in ~a has no end marker." name pathname))))
-          (write-string text out :start pos :end (+ name-end 4))
-          (format out "~%~a" (example-markdown name))
-          (write-string end out)
-          (setf pos (+ close (length end))))))
+        (destructuring-bind (start end maker) next
+          (let* ((name-end (search " -->" text :start2 open))
+                 (name (subseq text (+ open (length start)) name-end))
+                 (close (or (search end text :start2 name-end)
+                            (error "~a in ~a has no end marker." name pathname))))
+            (write-string text out :start pos :end (+ name-end 4))
+            (format out "~%~a" (funcall maker name))
+            (write-string end out)
+            (setf pos (+ close (length end)))))))
     (with-open-file (f pathname :direction :output :if-exists :supersede
                                 :external-format :utf-8 :element-type 'character)
       (write-string (get-output-stream-string out) f))))

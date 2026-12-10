@@ -20,6 +20,7 @@ after `=> the string:`.
 | [Control files](control-files.md) | `control-file`, `load-control-file`, `list-control-files`, and how control files are applied |
 | [Conditions](conditions.md) | `figlet-error` and its subtypes |
 | [Compatibility](compatibility.md) | Where cl-figlet follows FIGlet 2.2.5 exactly, and where it doesn't |
+| [Showcase](showcase.md) | Every bundled font, rendering its own name |
 
 ## Index
 
