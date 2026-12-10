@@ -45,8 +45,9 @@ font's code 0 FIGcharacter if it has one, or as nothing.
 - `:control-files` are applied in order, as several `-C` options are.
 
 FIGlet's other options are left to the caller: `-t` (use the terminal's
-width), `-d` (see `*font-directories*` in [Fonts](fonts.md)), `-A` (arguments as text), `-N`
-(clear the control files: pass none), `-I` and `-v` (information).
+width), `-d` (see `*font-directories*` in [Fonts](fonts.md)), `-A`
+(arguments as text), `-N` (clear the control files: pass none), `-I` and
+`-v` (information).
 
 ---
 

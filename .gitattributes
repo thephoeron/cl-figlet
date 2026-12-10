@@ -1,0 +1,7 @@
+# Test data and fonts must stay byte for byte as committed: the golden
+# tests compare output with FIGlet's exactly, so git must never convert
+# their line endings (as core.autocrlf does on Windows).
+tests/golden/** -text
+tests/inputs/** -text
+tests/fixtures/** -text
+fonts/** -text

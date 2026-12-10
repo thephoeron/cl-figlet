@@ -40,9 +40,9 @@ Read a font from SOURCE and return it. SOURCE is:
 
 - a **pathname**: the font file;
 - a **string**: the file it names, if there is one; otherwise a font name,
-  looked up in each of `(font-search-directories)` with the suffix `.flf` and then
-  `.tlf`, and then as a path with those suffixes, as FIGlet does. A name
-  ending in `.flf` or `.tlf` has the suffix taken off first;
+  looked up in each of `(font-search-directories)` with the suffix `.flf`
+  and then `.tlf`, and then as a path with those suffixes, as FIGlet does.
+  A name ending in `.flf` or `.tlf` has the suffix taken off first;
 - a **stream**: read to its end. A binary stream is read as octets; a
   character stream's text is encoded as UTF-8;
 - a **vector of octets**: the font's bytes.
