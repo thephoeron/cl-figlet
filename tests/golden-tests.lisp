@@ -9,7 +9,8 @@
 (defsuite golden :parent all :documentation "Output identical to FIGlet 2.2.5's.")
 
 (defun golden-cases ()
-  (with-open-file (in (test-path "golden/cases.sexp") :external-format :utf-8)
+  (with-open-file (in (test-path "golden/cases.sexp") :external-format :utf-8
+                      :element-type (quote character))
     (with-standard-io-syntax
       (let ((*read-eval* nil) (*package* (find-package '#:cl-figlet-tests)))
         (loop for case = (read in nil) while case collect case)))))

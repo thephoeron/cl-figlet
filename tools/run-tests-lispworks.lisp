@@ -20,7 +20,8 @@
 
 (defvar *log* (merge-pathnames "tools/lispworks-test-log.txt" *root*))
 
-(with-open-file (log *log* :direction :output :if-exists :supersede :external-format :utf-8)
+(with-open-file (log *log* :direction :output :if-exists :supersede :external-format :utf-8
+                         :element-type (quote character))
   ;; Everything goes to the log only: it is UTF-8, while LispWorks's
   ;; console stream may take only base characters, and the test report
   ;; quotes non-ASCII glyphs.
