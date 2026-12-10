@@ -155,7 +155,7 @@ a terminating 0; on an error, stop, leaving the codes decoded so far."
 
 (defun buffer-string (buffer)
   (let ((end (or (position 0 buffer) (length buffer))))
-    (map 'string #'code-char (subseq buffer 0 end))))
+    (map '(simple-array character (*)) #'code-char (subseq buffer 0 end))))
 
 (defun read-glyph (r height buffer)
   (let ((rows (make-array height)))
@@ -165,7 +165,7 @@ a terminating 0; on an error, stop, leaving the codes decoded so far."
         (utf8-decode-into line buffer)
         (let ((stripped (strip-row (buffer-string buffer))))
           (setf (aref buffer (length stripped)) 0)
-          (setf (aref rows row) (coerce stripped 'simple-string)))))))
+          (setf (aref rows row) (coerce stripped '(simple-array character (*)))))))))
 
 ;;; Parsing a whole font
 
@@ -206,7 +206,7 @@ FIGlet reads only the first entry of a zipped font."
           (error 'font-format-error :source source :message "not a FIGlet 2 font file"))
         (when (> maxlen +maxlen+)
           (error 'font-format-error :source source :message "character is too wide"))
-        (let* ((comment (with-output-to-string (out)
+        (let* ((comment (with-output-to-string (out nil :element-type 'character)
                           (dotimes (i cmt)
                             (let ((l (read-line-octets r most-positive-fixnum)))
                               (when (null l)
@@ -248,7 +248,7 @@ FIGlet reads only the first entry of a zipped font."
 (defun read-stream-octets (stream)
   (if (subtypep (stream-element-type stream) 'character)
       (babel:string-to-octets
-       (with-output-to-string (out)
+       (with-output-to-string (out nil :element-type 'character)
          (loop for line = (read-line stream nil)
                while line do (write-line line out)))
        :encoding :utf-8)

@@ -21,7 +21,11 @@
 (defvar *log* (merge-pathnames "tools/lispworks-test-log.txt" *root*))
 
 (with-open-file (log *log* :direction :output :if-exists :supersede :external-format :utf-8)
-  (let* ((out (make-broadcast-stream *standard-output* log))
+  ;; Everything goes to the log only: it is UTF-8, while LispWorks's
+  ;; console stream may take only base characters, and the test report
+  ;; quotes non-ASCII glyphs.
+  (let* ((console *standard-output*)
+         (out log)
          (*standard-output* out)
          (*error-output* out)
          (*trace-output* out)
@@ -44,4 +48,6 @@
         (format out "~&Failed before the tests ran: ~a~%" e)))
     (format out "~&Exit status ~d~%" status)
     (finish-output log)
+    (format console "~&cl-figlet tests: exit status ~d; see ~a~%" status (namestring *log*))
+    (finish-output console)
     (lispworks:quit :status status)))

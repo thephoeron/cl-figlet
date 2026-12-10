@@ -49,7 +49,9 @@ right."
         (loop for i from 1
               while (< (+ (* (- 3 justification) i) len justification -2) output-width)
               do (incf pad))))
-    (concatenate 'string (make-string pad :initial-element #\Space) (subseq string 0 len))))
+    (concatenate '(simple-array character (*))
+                 (make-string pad :initial-element #\Space :element-type 'character)
+                 (subseq string 0 len))))
 
 (defun substitute-hardblanks (row hardblank)
   "Replace hardblanks by spaces, as FIGlet's putstring does: only a
@@ -195,7 +197,7 @@ default, as FIGlet 2.2.5), :font (the font's own vertical layout),
 applied in order, as FIGlet's -C options."
   (declare (ignore font width justify direction layout vertical-layout
                    paragraph deutsch control-files))
-  (with-output-to-string (out)
+  (with-output-to-string (out nil :element-type 'character)
     (dolist (row (apply #'render-lines text keys))
       (write-string row out)
       (terpri out))))

@@ -123,7 +123,7 @@ supersmushed \"|\"s), as FIGlet's smushamt works out each row."
 
 (defun merge-rows (a b rules hardblank)
   (let* ((width (max (length a) (length b)))
-         (out (make-string width)))
+         (out (make-string width :element-type 'character)))
     (dotimes (column width out)
       (setf (char out column)
             (cond ((blank-at a column) (or (sref b column) #\Space))
