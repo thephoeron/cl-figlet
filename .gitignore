@@ -1,0 +1,4 @@
+*.fasl
+*~
+test-report.sexp
+tools/lispworks-test-log.txt

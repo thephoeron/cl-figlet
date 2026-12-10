@@ -1,0 +1,223 @@
+# cl-figlet
+
+```
+      _        __ _       _      _
+  ___| |      / _(_) __ _| | ___| |_
+ / __| |_____| |_| |/ _` | |/ _ \ __|
+| (__| |_____|  _| | (_| | |  __/ |_
+ \___|_|     |_| |_|\__, |_|\___|\__|
+                    |___/
+```
+
+A native, portable Common Lisp rewrite of [FIGlet](http://www.figlet.org/):
+it renders text as ASCII art in FIGlet fonts. There's no shelling out to a
+`figlet` binary and no foreign code.
+
+- Reads **FIGfont Version 2** fonts (`.flf`) and **TOIlet** fonts (`.tlf`),
+  plain or **zip-compressed**.
+- Applies **FIGlet control files** (`.flc`): character translation, and the
+  ISO 2022, DBCS, HZ, Shift-JIS and UTF-8 input modes.
+- Lays text out in **full width**, **fitting** (kerning), **controlled
+  smushing** (all six rules) and **universal smushing**, left to right or
+  right to left, with word wrapping, justification and paragraph mode.
+- **Default output is FIGlet 2.2.5's, byte for byte**: 1,068 cases are
+  checked against output from the FIGlet 2.2.5 binary.
+- **Vertical fitting and smushing**, which FIGlet 2.2.5 doesn't do, are
+  available opt-in, following the FIGfont standard.
+- Comes with the 18 fonts and 39 control files of FIGlet 2.2.5.
+
+## Installing
+
+cl-figlet depends on [babel](https://github.com/cl-babel/babel) and
+[zippy](https://shinmera.github.io/zippy/), both in Quicklisp. Until
+cl-figlet is in Quicklisp itself, clone it into `local-projects`:
+
+```sh
+cd ~/quicklisp/local-projects
+git clone https://github.com/thephoeron/cl-figlet.git
+```
+
+```lisp
+(ql:quickload "cl-figlet")
+```
+
+## Using it
+
+```lisp
+(cl-figlet:render "cl-figlet")          ; => the banner above, as a string
+(cl-figlet:print-banner "Hello")        ; writes it to *standard-output*
+(cl-figlet:render-lines "ok" :font "mini")
+;; => ("      " " _ |  " "(_)|< " "      ")
+```
+
+`render` takes the text and these keyword arguments, each matching a FIGlet
+option:
+
+| Keyword | Values | FIGlet |
+|---|---|---|
+| `:font` | a font, a font name such as `"slant"`, or a pathname. Default `*default-font*`, `"standard"` | `-f` |
+| `:width` | output width in columns; default 80 | `-w` |
+| `:justify` | `:auto` (by direction), `:left`, `:center`, `:right` | `-x -l -c -r` |
+| `:direction` | `:auto` (the font's), `:left-to-right`, `:right-to-left` | `-X -L -R` |
+| `:layout` | `:default` (the font's), `:full-width`, `:fitting`, `:smushing` (by the font's rules), `:universal`, or an integer as for `-m` | `-s -W -k -S -o -m` |
+| `:vertical-layout` | `:full` (default, as FIGlet 2.2.5), `:font` (the font's own), `:fitting`, `:smushing`, `:universal` | (none) |
+| `:paragraph` | true for paragraph mode | `-p` |
+| `:deutsch` | true to map `[\]{\|}~` to German letters | `-D` |
+| `:control-files` | a list of control files or their names, applied in order | `-C` |
+
+```lisp
+(cl-figlet:render "Lisp" :font "slant" :layout :fitting)
+```
+```
+    __     _
+   / /    (_)_____ ____
+  / /    / // ___// __ \
+ / /___ / /(__  )/ /_/ /
+/_____//_//____// .___/
+               /_/
+```
+
+The text can be a string or a vector of octets. A string is taken as
+already decoded: each character's code is looked up in the font. Octets are
+decoded the way FIGlet decodes its input: ISO 2022 by default, which reads
+plain bytes as Latin-1, or as a control file says (`utf8.flc` switches to
+UTF-8, for example).
+
+```lisp
+(cl-figlet:render (babel:string-to-octets "Grüße" :encoding :utf-8)
+                  :control-files '("utf8"))
+```
+
+### Fonts
+
+```lisp
+(cl-figlet:list-fonts)        ; => ("banner" "big" "block" ... "term")
+(cl-figlet:list-control-files)
+(cl-figlet:load-font #p"/path/to/font.flf")    ; also .tlf, and zipped fonts
+(cl-figlet:load-font octets) (cl-figlet:load-font stream)
+(cl-figlet:find-font "slant")  ; by name, loaded once and cached
+```
+
+Names are looked up in `*font-directories*`, which initially holds only
+cl-figlet's own `fonts/` directory. Push your own directory onto it to use
+the hundreds of other FIGlet fonts. A name is tried with `.flf` and then
+`.tlf`, as FIGlet does. A font's readers (`font-height`, `font-hardblank`,
+`font-full-layout`, `font-comment`, `font-codes`, `font-glyph`, ...) give
+its header fields and FIGcharacters. `font-glyph` returns fresh copies.
+
+Errors are signalled as `font-format-error`, `font-not-found` and
+`control-file-not-found`, all subtypes of `figlet-error`.
+
+### Vertical layout
+
+FIGlet 2.2.5 stacks output lines as they are. Ask for `:vertical-layout`
+to move each line up into the one above it, by the FIGfont standard's
+vertical fitting and smushing rules:
+
+```lisp
+(cl-figlet:render (format nil "AB~%CD") :vertical-layout :font)
+```
+```
+    _    ____
+   / \  | __ )
+  / _ \ |  _ \
+ / ___ \| |_) |
+/_/___\_\____/
+ / ___|  _ \
+| |   | | | |
+| |___| |_| |
+ \____|____/
+```
+
+The standard describes the five vertical rules, but says nothing more about
+how a line is moved. cl-figlet does it the way FIGlet moves a character
+sideways, but per column instead of per row: each column allows the blank
+rows between the two lines, plus one row where the sub-characters that meet
+can be smushed, and the line moves up by the least of these. Rule 5 lets
+stacks of `|` keep sliding into each other. There's no reference
+implementation to compare against, so these tests were worked out by hand
+from the standard (`tests/vertical-tests.lisp`).
+
+## Compatibility with FIGlet 2.2.5
+
+The target is the output of FIGlet 2.2.5 built with TOIlet font support
+(its default build), and the tests compare against that binary. To match it,
+cl-figlet keeps some of FIGlet's quirks:
+
+- Font rows are decoded as **UTF-8**, even in `.flf` fonts. When a row
+  isn't valid UTF-8 (the Latin-1 rows of `term.flf` or `bubble.flf`, for
+  example), FIGlet keeps whatever its buffer held from the row before, so
+  those characters come out empty or broken. cl-figlet copies that
+  behaviour. In one case it can't: where FIGlet prints uninitialized memory
+  (`bubble.flf` with Latin-1 input), cl-figlet's output is clean, so there
+  is no golden test for that case.
+- Lines are read at most 255 bytes at a time, as FIGlet reads them. A font
+  file whose last line has no newline loses that line.
+- Control files are parsed as FIGlet parses them, down to `readnum`
+  accepting the digits A-F in any base.
+
+It differs from FIGlet 2.2.5 on purpose in two places:
+
+- **Right-to-left smushing** includes the bounds check that upstream FIGlet
+  added after 2.2.5. Without it, 2.2.5 can read past the end of the line.
+  The output of the 2.2.5 binary on the test inputs is the same either way.
+- In **malformed fonts with rows of different widths**, FIGlet can read or
+  write past the end of a row. cl-figlet treats the end of a row as the
+  end, so its output is defined where FIGlet's isn't.
+
+There's no command-line program. FIGlet's `-t` (terminal width), `-I`
+(info) and `-A` (arguments as input) are left to the caller.
+
+## Running the tests
+
+The tests use [cl-falsify](https://github.com/thephoeron/cl-falsify), which
+isn't in Quicklisp yet: clone it into `local-projects` too.
+
+```lisp
+(asdf:test-system "cl-figlet")
+```
+
+In LispWorks, `lw81.exe -build tools/run-tests-lispworks.lisp` runs the
+tests and writes the transcript to `tools/lispworks-test-log.txt`.
+
+The suite has three parts:
+
+- **Golden tests**: 1,068 cases of fonts, layouts, `-m` values, widths,
+  justification, direction, paragraph mode, odd input, control files,
+  a TOIlet font and a zipped font. Each is compared byte for byte with
+  output from the FIGlet 2.2.5 binary. `tools/make-goldens.lisp` regenerates
+  them (it needs `figlet` 2.2.5 on the `PATH`). With `FIGLET_SOURCE` set to
+  a 2.2.5 source tree, it first checks that the binary reproduces the
+  upstream test suite's own expected outputs.
+- **Property tests**, over drawn fonts and text. For example: one line is
+  as tall as its font; full width is the sum of the glyph widths; no layout
+  is wider than full width; right to left mirrors the order; no row reaches
+  the output width; strings and their Latin-1 octets render alike.
+- **Hand-worked vertical cases**, one or more for each rule.
+
+Tested on SBCL 2.6.11 (Linux) and LispWorks 8.1 (Windows).
+
+## About this library
+
+cl-figlet was written by Claude (Opus 5.5, Anthropic): the plan, the code,
+the tests and this documentation. It was built step by step, with each step
+approved by "the Phoeron" Colin J.E. Lupton
+<thephoeron@protonmail.com>, who orchestrated the work and made its design
+decisions: a native rewrite rather than a binding; the MIT licence;
+Quicklisp libraries allowed (zippy for zipped fonts); control files, TOIlet
+fonts and zipped fonts in the first version, with no command-line program;
+cl-falsify for the tests; and vertical smushing as an opt-in. Colin is the
+maintainer.
+
+FIGlet is by Glenn Chappell and Ian Chai, with John Cowan, Paul Burton,
+Christiaan Keet and Claudio Matsuoka. The FIGfont standard is by John Cowan
+and Paul Burton. The fonts are by their designers, named in each font's
+comments. Thanks to all of them.
+
+## Licence
+
+cl-figlet is under the MIT licence; see `LICENSE`. The fonts and control
+files in `fonts/` are FIGlet 2.2.5's, under its BSD 3-clause licence
+(`fonts/LICENSE`). The ISO 8859 control files are also under Unicode, Inc.'s
+terms, given in each file. `tests/fixtures/emboss.tlf` is Sam Hocevar's,
+under the WTFPL.
