@@ -8,6 +8,10 @@
 ;;;;
 ;;;; Quits with status 0 if the tests are within their thresholds, 1 if
 ;;;; not, and 2 if something failed before the tests ran.
+;;;;
+;;;; The form below is read whole before any of it runs, so it names
+;;;; nothing in ASDF, Quicklisp or cl-figlet directly: those packages
+;;;; don't exist until it has loaded them.
 
 (in-package "CL-USER")
 
@@ -32,7 +36,7 @@
           (format out "~&~a~%" (funcall (intern "RENDER" "CL-FIGLET") "LispWorks"))
           (setf status
                 (handler-case
-                    (progn (asdf:test-system "cl-figlet") 0)
+                    (progn (funcall (intern "TEST-SYSTEM" "ASDF") "cl-figlet") 0)
                   (error (e)
                     (format out "~&~a~%" e)
                     1))))
