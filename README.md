@@ -259,7 +259,7 @@ The suite has three parts:
 - **Hand-worked vertical cases**, one or more for each rule.
 
 Tested on SBCL 2.6.11 (Linux, x86-64) and LispWorks 8.1.2 (Windows, x64),
-where all 43 tests and their 834 trials pass.
+where all 46 tests and their 837 trials pass.
 
 ## About this library
 
