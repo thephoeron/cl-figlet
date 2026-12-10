@@ -170,8 +170,10 @@ There's no command-line program. FIGlet's `-t` (terminal width), `-I`
 
 ## Running the tests
 
-The tests use [cl-falsify](https://github.com/thephoeron/cl-falsify), which
-isn't in Quicklisp yet: clone it into `local-projects` too.
+The tests use [cl-falsify](https://github.com/thephoeron/cl-falsify). It
+isn't in the Quicklisp dist, but it is in [Ultralisp](https://ultralisp.org/):
+with the Ultralisp dist installed, Quicklisp fetches it, or clone it into
+`local-projects`.
 
 ```lisp
 (asdf:test-system "cl-figlet")
