@@ -1,5 +1,7 @@
-# Run the cl-falsify test suite on seven Common Lisp implementations,
-# each installed from its most recent binary release.  Each
+# Run the cl-falsify test suite on four Common Lisp implementations,
+# each installed from its most recent binary release.  ABCL, Clasp and
+# CLISP are left out: cl-figlet's dependency zippy can't be loaded on
+# them (see the README's Continuous integration section).  Each
 # implementation is its own job, so each shows its own result; only
 # SBCL's job decides whether the run passes (the others have
 # continue-on-error, so a failure there still shows on that job but does
@@ -37,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lisp: [sbcl, ccl, ecl, abcl, clasp, clisp, cmucl]
+        lisp: [sbcl, ccl, ecl, cmucl]
     steps:
       - name: Check out cl-figlet
         uses: actions/checkout@v4

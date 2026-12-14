@@ -263,7 +263,7 @@ where all 46 tests and their 837 trials pass.
 
 ### Continuous integration
 
-GitHub Actions runs the test suite on seven implementations, each from its
+GitHub Actions runs the test suite on four implementations, each from its
 most recent binary release, on Ubuntu 24.04 (x86-64). Only SBCL's result
 decides whether a run passes; each of the others shows its own result. GCL
 isn't tested, because Quicklisp doesn't support it. Results on 2026-12-14:
@@ -273,10 +273,18 @@ isn't tested, because Quicklisp doesn't support it. Results on 2026-12-14:
 | SBCL | 2.6.11 (sbcl.org binary release) | passes: 46 tests, 837 trials |
 | Clozure CL | 1.14 (GitHub binary release, linuxx8664) | passes: 46 tests, 837 trials |
 | ECL | 21.2.1 (Ubuntu's package `21.2.1+ds-4.1ubuntu2`; ECL publishes no Linux binaries) | passes: 46 tests, 837 trials |
-| ABCL | 1.9.2 (abcl.org binary release, on OpenJDK 17.0.21.1) | fails to load CFFI, which zippy needs through file-attributes and filesystem-utils: the Java class `com.sun.jna.Pointer` (JNA) isn't found |
-| Clasp | 3.0.1-432-g90f0ff882 (the Clasp developers' nightly Ubuntu 24.04 package; its releases have no binaries) | fails to load CFFI, which zippy needs through file-attributes and filesystem-utils: the symbol `clasp-ffi::%foreign-funcall-varargs` isn't found |
-| CLISP | 2.49.93+ (Ubuntu's package `1:2.49.20210628.gitde01f0f-3.1build3`; CLISP's last release, 2.49, is from 2010) | fails to load `filesystem-utils`, which zippy needs: it uses `defpackage`'s `:local-nicknames`, which CLISP lacks |
 | CMUCL | 21f (common-lisp.net 32-bit x86 binary release) | passes: 46 tests, 837 trials |
+
+ABCL, Clasp and CLISP aren't supported, because cl-figlet's dependency
+zippy can't be loaded on them, so CI doesn't run them:
+
+- **ABCL 1.9.2:** CFFI, which zippy needs through file-attributes and
+  filesystem-utils, fails to load: the Java class `com.sun.jna.Pointer`
+  (JNA) isn't found.
+- **Clasp 3.0.1-432-g90f0ff882 (nightly):** CFFI fails to load: the symbol
+  `clasp-ffi::%foreign-funcall-varargs` isn't found.
+- **CLISP 2.49.93+:** filesystem-utils fails to load: it uses
+  `defpackage`'s `:local-nicknames`, which CLISP lacks.
 
 ## About this library
 
