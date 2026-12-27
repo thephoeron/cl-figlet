@@ -1,6 +1,8 @@
 # cl-figlet
 
 [![Quicklisp](https://quickdocs.org/badge/cl-figlet.svg)](https://quickdocs.org/cl-figlet)
+[![CI](https://github.com/thephoeron/cl-figlet/actions/workflows/ci.yml/badge.svg)](https://github.com/thephoeron/cl-figlet/actions/workflows/ci.yml)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
 ```
       _        __ _       _      _
