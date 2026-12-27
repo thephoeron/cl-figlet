@@ -1,5 +1,7 @@
 # cl-figlet
 
+[![Quicklisp](https://quickdocs.org/badge/cl-figlet.svg)](https://quickdocs.org/cl-figlet)
+
 ```
       _        __ _       _      _
   ___| |      / _(_) __ _| | ___| |_
