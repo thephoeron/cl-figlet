@@ -30,18 +30,16 @@ it renders text as ASCII art in FIGlet fonts. There's no shelling out to a
 
 ## Installing
 
-cl-figlet depends on [babel](https://github.com/cl-babel/babel) and
-[zippy](https://shinmera.github.io/zippy/), both in Quicklisp. Until
-cl-figlet is in Quicklisp itself, clone it into `local-projects`:
-
-```sh
-cd ~/quicklisp/local-projects
-git clone https://github.com/thephoeron/cl-figlet.git
-```
+cl-figlet is in [Quicklisp](https://www.quicklisp.org/beta/), which also
+fetches its two dependencies, [babel](https://github.com/cl-babel/babel) and
+[zippy](https://shinmera.github.io/zippy/):
 
 ```lisp
 (ql:quickload "cl-figlet")
 ```
+
+For changes made since Quicklisp's last release, clone this repository into
+`~/quicklisp/local-projects/`, and the same form loads your copy instead.
 
 ## Using it
 
@@ -233,12 +231,11 @@ There's no command-line program. FIGlet's `-t` (terminal width), `-I`
 
 ## Running the tests
 
-The tests use [cl-falsify](https://github.com/thephoeron/cl-falsify). It
-isn't in the Quicklisp dist, but it is in [Ultralisp](https://ultralisp.org/):
-with the Ultralisp dist installed, Quicklisp fetches it, or clone it into
-`local-projects`.
+The tests use [cl-falsify](https://github.com/thephoeron/cl-falsify), which
+`ql:quickload` fetches with them:
 
 ```lisp
+(ql:quickload "cl-figlet/tests")
 (asdf:test-system "cl-figlet")
 ```
 
